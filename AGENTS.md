@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+Route names, stops, assigned bus labels, and display departure/return times are stored together in `app_config.fleet_routes`, because the admin route editor is the existing source of truth for route operations.
