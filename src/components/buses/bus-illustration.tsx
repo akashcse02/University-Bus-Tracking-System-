@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-export type BusStatus = "On Route" | "Not Started" | "Delayed";
+export type BusStatus = "On Route" | "Not Started" | "Delayed" | "Scheduled";
 
 export const ROUTE_ACCENTS: Record<string, string> = {
   Gobindaganj: "#1F72C8",
@@ -16,6 +16,7 @@ const STATUS_DOT: Record<BusStatus, string> = {
   "On Route": "bg-green-500",
   Delayed: "bg-amber-400",
   "Not Started": "bg-slate-400",
+  Scheduled: "bg-primary",
 };
 
 export function routeAccent(route: string) {
@@ -28,15 +29,17 @@ export function BusIllustration({
   route,
   status,
   premium = false,
+  accentColor,
   className,
 }: {
   number: string;
   route: string;
   status: BusStatus;
   premium?: boolean;
+  accentColor?: string;
   className?: string;
 }) {
-  const accent = premium ? PREMIUM_TRIM : routeAccent(route);
+  const accent = accentColor ?? (premium ? PREMIUM_TRIM : routeAccent(route));
   const plate = number.replace(/^Bus\s*/i, "");
   const uid = number.replace(/[^a-zA-Z0-9]/g, "");
 

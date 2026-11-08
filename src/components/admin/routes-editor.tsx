@@ -23,6 +23,11 @@ export function RoutesEditor() {
       ),
     );
 
+  const updateRouteBuses = (routeId: string, value: string) =>
+    updateRoute(routeId, {
+      busNumbers: value.split(",").map((number) => number.trim()).filter(Boolean),
+    });
+
   const addStop = (routeId: string) =>
     setRouteConfig(
       routeConfig.map((r) =>
@@ -71,7 +76,7 @@ export function RoutesEditor() {
           <RouteIcon className="h-5 w-5 text-primary" /> Routes &amp; Stops
         </CardTitle>
         <p className="text-sm font-medium text-ink/40">
-          Edit route names, colours, and stop coordinates used by the map lines and markers.
+          Edit route stops, assigned buses, and departure and return times shown on the Buses page.
         </p>
       </CardHeader>
       <CardContent className="space-y-4 px-0">
@@ -108,6 +113,36 @@ export function RoutesEditor() {
                 >
                   <Trash2 className="h-4 w-4" />
                 </Button>
+              </div>
+
+              <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                <label className="space-y-1 text-xs font-bold text-ink/60">
+                  Assigned bus numbers
+                  <input
+                    value={(route.busNumbers ?? []).join(", ")}
+                    onChange={(e) => updateRouteBuses(route.id, e.target.value)}
+                    placeholder="Enter bus numbers separated by commas"
+                    className="h-10 w-full rounded-2xl bg-white px-4 text-sm font-semibold text-ink outline-none ring-primary/20 focus:ring-4"
+                  />
+                </label>
+                <label className="space-y-1 text-xs font-bold text-ink/60">
+                  Departure time
+                  <input
+                    type="time"
+                    value={route.departureTime ?? ""}
+                    onChange={(e) => updateRoute(route.id, { departureTime: e.target.value })}
+                    className="h-10 w-full rounded-2xl bg-white px-4 text-sm font-semibold text-ink outline-none ring-primary/20 focus:ring-4"
+                  />
+                </label>
+                <label className="space-y-1 text-xs font-bold text-ink/60">
+                  Return time
+                  <input
+                    type="time"
+                    value={route.returnTime ?? ""}
+                    onChange={(e) => updateRoute(route.id, { returnTime: e.target.value })}
+                    className="h-10 w-full rounded-2xl bg-white px-4 text-sm font-semibold text-ink outline-none ring-primary/20 focus:ring-4"
+                  />
+                </label>
               </div>
 
               {open && (
