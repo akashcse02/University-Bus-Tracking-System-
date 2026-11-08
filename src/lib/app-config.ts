@@ -21,6 +21,9 @@ export interface RouteConfig {
   name: string;
   color: string;
   stops: StopConfig[];
+  busNumbers?: string[];
+  departureTime?: string;
+  returnTime?: string;
 }
 
 export interface FleetRoutesConfig {
