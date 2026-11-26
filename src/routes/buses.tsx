@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Bus, Clock, Info, MapPin, X } from "lucide-react";
 import { Reveal } from "@/components/reveal";
 import { SiteFooter } from "@/components/site-footer";
 import { Clouds } from "@/components/auth-layout";
 import { BusIllustration, RoadStrip, Scenery, PREMIUM_TRIM } from "@/components/buses/bus-illustration";
-import { useRouteConfig, type RouteConfig } from "@/lib/app-config";
+import { FLEET_ROUTES_KEY, type FleetRoutesConfig, type RouteConfig } from "@/lib/app-config";
+import { supabase } from "@/integrations/supabase/client";
 import pubLogo from "@/assets/pub-logo.png.asset.json";
 
 export const Route = createFileRoute("/buses")({
@@ -137,12 +138,35 @@ function BusModal({ bus, onClose }: { bus: BusData; onClose: () => void }) {
 function BusesPage() {
   const [activeRoute, setActiveRoute] = useState("All");
   const [selected, setSelected] = useState<BusData | null>(null);
-  const { routeConfig, loading } = useRouteConfig();
+  const [routes, setRoutes] = useState<RouteConfig[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
-  const routes = useMemo(
-    () => routeConfig.filter((route) => route.name.trim()),
-    [routeConfig],
-  );
+  const loadRoutes = useCallback(async () => {
+    setLoading(true);
+    setLoadError(false);
+    try {
+      const { data, error } = await supabase
+        .from("app_config")
+        .select("value")
+        .eq("key", FLEET_ROUTES_KEY)
+        .maybeSingle();
+      if (error) throw error;
+      const config = data?.value as FleetRoutesConfig | null;
+      const savedRoutes = Array.isArray(config?.routes) ? config.routes : [];
+      setRoutes(savedRoutes.filter((route) => route.id && route.name?.trim()));
+    } catch {
+      setRoutes([]);
+      setLoadError(true);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadRoutes();
+  }, [loadRoutes]);
+
   const filteredRoutes = useMemo(
     () => activeRoute === "All" ? routes : routes.filter((route) => route.id === activeRoute),
     [activeRoute, routes],
@@ -186,7 +210,7 @@ function BusesPage() {
 
         <div className="mb-12 overflow-x-auto pb-4 no-scrollbar">
           <div className="flex gap-2">
-            {[{ id: "All", name: "All routes" }, ...routes.map(({ id, name }) => ({ id, name }))].map((route) => (
+          {!loading && !loadError && routes.length > 0 && [{ id: "All", name: "All routes" }, ...routes.map(({ id, name }) => ({ id, name }))].map((route) => (
               <button
                 key={route.id}
                 type="button"
@@ -201,6 +225,14 @@ function BusesPage() {
 
         {loading ? (
           <div className="py-16 text-center text-sm font-semibold text-ink/50">Loading saved routes…</div>
+        ) : loadError ? (
+          <div className="rounded-[2rem] bg-white px-6 py-12 text-center shadow-xl ring-1 ring-black/5">
+            <h2 className="font-display text-xl font-bold text-ink">Saved routes couldn’t be loaded</h2>
+            <p className="mt-2 text-sm text-ink/60">Please try again when the route data is available.</p>
+            <button type="button" onClick={() => void loadRoutes()} className="mt-5 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground">
+              Try again
+            </button>
+          </div>
         ) : filteredRoutes.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-[2rem] bg-white py-20 text-center shadow-xl ring-1 ring-black/5">
             <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-3xl bg-slate-50 text-slate-300">
